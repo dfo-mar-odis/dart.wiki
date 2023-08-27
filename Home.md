@@ -6,8 +6,8 @@ In regards to the first part, DART has a need to be setup as a standalone instan
 In regards to the second part, the application is run the same way as if it was running at-sea, but an Oracle Database connection is supplied in the .env file to allow for uploading data from the local SQLlite database to a BioChem staging database where the data will be discovered and pulled into the national BioChem database.
 
 # Documentation
+* User Documentation is provided with the application and is accessed using the circle-question mark icon in the top left of the webpage
 * [Developer Documentation](Developer-Doc)  
-* [User Documentation](User-Doc)
 
 # Requirements
 * Python 3.10+
