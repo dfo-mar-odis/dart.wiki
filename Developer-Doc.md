@@ -18,7 +18,7 @@ The button:
 
 ![image](https://github.com/upsonp/dart2/assets/3355126/70b508fd-00ff-4e72-8507-8ef82a24ee78)  
 
-clicking this button will call the following python code:
+Clicking the button will submit a `hx-get` request to "/en/core/sample_config/hx/new/" and call the following python code:
 
 ```python        
 def new_sample_config(request, **kwargs):
