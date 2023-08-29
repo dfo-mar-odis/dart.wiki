@@ -14,7 +14,7 @@ For example, the following HTML renders a button on the page:
 </svg>
 </button>
 ```
-The button:
+The button:  
 ![image](https://github.com/upsonp/dart2/assets/3355126/70b508fd-00ff-4e72-8507-8ef82a24ee78)  
 
 clicking this button will call the following python code:
