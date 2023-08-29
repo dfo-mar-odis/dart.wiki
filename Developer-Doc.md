@@ -4,7 +4,7 @@ Dart 2 makes use of the [HTMX API](https://htmx.org/) to call python functions a
 ## HTMX - Load/Save Pattern
 Supposing the user clicks a button that requires some operation to be preformed by the webserver that may take time. It is important to give the user some feedback to indicate something is happening. Dart 2 uses a save/load alert pattern. The button is clicked normally triggering a `hx-get` request. The request returns an alert element that on load fires a `hx-post` request, normally to the same url. The alert then replaces itself with the results of the `hx-post`.
 
-For example:
+For example, the following HTML renders a button on the page:
 
 ```HTML
 <button class="btn btn-primary btn-sm" name="add_sample" hx-get="/en/core/sample_config/hx/new/" hx-target="#div_id_sample_type_holder"><!--?xml version="1.0" ?-->
@@ -14,6 +14,7 @@ For example:
 </svg>
 </button>
 ```
+The button:
 ![image](https://github.com/upsonp/dart2/assets/3355126/70b508fd-00ff-4e72-8507-8ef82a24ee78)  
 
 clicking this button will call the following python code:
