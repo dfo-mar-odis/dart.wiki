@@ -24,11 +24,6 @@ Clicking the button will submit a `hx-get` request to "/en/core/sample_config/hx
 def new_sample_config(request, **kwargs):
     if request.method == "GET":
 
-        if 'sample_type' in request.GET:
-            sample_type = int(request.GET['sample_type']) if request.GET['sample_type'] else 0
-            soup = get_sample_config_form(request, sample_type, **kwargs)
-            return HttpResponse(soup)
-
         # return a loading alert that calls this methods post request
         url = reverse_lazy("core:new_sample_config")
 
