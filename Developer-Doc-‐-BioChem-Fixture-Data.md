@@ -35,9 +35,12 @@ sync_tables.sync_all()
 
 ### Create the unmanaged model
 The *unmanaged* table must be in the biochem\models.py file. To get an unmanaged model:
-  1. Make sure you have connection details to the BioChem Staging server
-  2. Run `python .\manage.py inspectdb --database mirror_biochem BCNATNLTAXONCODES`, replacing BCNATNLTAXONCODES with the table you wish to copy.
-  3. Copy the class printed on the command line into the biochem\models.py file
+  1. Make sure you have connection details to the Biochem account and server tables are being copied from
+  2. Open a django shell with `python .\manage.py shell`
+  3. Import the sync_tables library with `from bio_tables import sync_tables`
+  4. run `sync_tables.inspect_db('username', 'password', ['table1', 'table2', 'etc'], 'server_name', 'host_address', port_number)` replacing the relevant connection data.   
+   * sync_tables.inspect_db is initialized to connect to an oracle database.
+  5. Copy the class printed on the command line into the biochem\models.py file
 
 ### Create the bio_tables model
 Add the model to the bio_tables\models.py
