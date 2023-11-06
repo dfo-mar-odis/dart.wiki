@@ -38,10 +38,11 @@ The *unmanaged* table must be in the biochem\models.py file. To get an unmanaged
   1. Make sure you have connection details to the Biochem account and server tables are being copied from
   2. Open a django shell with `python .\manage.py shell`
   3. Import the sync_tables library with `from bio_tables import sync_tables`
-  4. run `sync_tables.inspect_db('username', 'password', ['table1', 'table2', 'etc'], 'server_name', 'host_address', port_number)` replacing the relevant connection data.   
-   * sync_tables.inspect_db is initialized to connect to an oracle database.
-  5. Copy the class printed on the command line into the biochem\models.py file
-  6. remove references to 'db_comments', which is unsupported by SQLite
+  4. run `sync_tables.connect('username', 'password', 'server_name', 'host_address', port_number)`  replacing the relevant connection data.  
+    * sync_tables.connect is initialized to connect to an oracle database.
+  5. run `sync_tables.inspect_db(tables=['table1', 'table2', 'etc'])` 
+  6. Copy the class printed on the command line into the biochem\models.py file
+  7. remove references to 'db_comments', which is unsupported by SQLite
 
 ### Create the bio_tables model
 Add the model to the bio_tables\models.py
@@ -135,6 +136,7 @@ The `-Xutf8` flag is important to convert unicode characters properly
 *************************************************
 ```python
 from bio_tables import sync_tables
+sync_tables.connect( --connection details here-- )
 sync_tables.sync_all()
 ```
 7. Commit the updates to the GitHub repo
