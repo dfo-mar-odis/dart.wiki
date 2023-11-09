@@ -13,6 +13,8 @@ Where possible the user can open a file dialog through any browsers standard fil
 
 DART has the easygui package that does allow for a file/directory selection dialog to be shown to the user from the python side if there is a requirement for the user to select a directory to access files. An example is when the user is asked to enter the directory where BTL/ROS files exist. The user can either copy the directory address into the text field on the Mission Samples page or they can use the 'choose dir' button. Using a web browser based file dialog is faster and much more dependable.
 
+Forms that require uploading files should contain the `enctype="multipart/form-data"` attribute or `hx-encoding="multipart/form-data"` if using an HTMX form
+
 ## Elog
 Elog files are loaded though the elog.py module that will break a log file into messages, add instruments/stations and then pull out required elements based on the core.models.ElogConfig settings. These settings can be overridden by supplying a DefaultElogConfiguration.json file in the `dart2/settings/` directory.
 
