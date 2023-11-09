@@ -82,9 +82,7 @@ def load_plankton(request, **kwargs):
 * hx-post says this component should call the provided url as a POST request when triggered, the URL provided points back to this same function. Only next time we get here the request.method will be 'POST'
 
 ### Loading alert sends HTMX request
-A loading alert is displayed to the user
-
-HTTP Response contains the following HTML
+The HTTP Response contains the following HTML
 ```HTML
 <div alert_type="info" hx-post="/en/core/plankton/load/24/" hx-swap-oob="true" hx-trigger="load" id="div_id_message">
     <div class="alert alert-info mt-2">
