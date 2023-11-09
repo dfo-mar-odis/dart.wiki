@@ -26,6 +26,9 @@ Discrete data refers to data loaded from a csv or excel file that contains a col
 
 For details on loading sample data see [Sample Data Loading](sample-data-loading)
 
+## Plankton Data
+Plankton data for either Phytoplankton or Zooplankton is loaded using the `dart2/core/parsers/PlanktonParser.py` module. Phytoplankton is associated with bottles linked to CTD events. Whereas Zooplankton is associated with bottles linked to RingNet events.
+
 # Error Reporting
 DART uses sever error tables in the database to track errors during the file loading and validation process. Ideally file errors are attached to a file name using the core.models.FileError table so later on an error can be tracked back to a specific file where it can be corrected before reloading the data. The drawback of this method is that not *all* errors can be linked directly to a file. Events can be individually created by hand, rather than by bulk from an elog file, so core.models.ValidationError objects are attached to an event. More general application level errors should be attached to a core.models.Error object that links the error to the mission the error occurred within.
 
