@@ -1,97 +1,215 @@
 # HTMX
 Dart 2 makes use of the [HTMX API](https://htmx.org/) to call python functions and replace HTML elements on a page with HTML returned from the python function. This documentation will describe HTMX patterns for how Dart 2 implements function calls, but will not go into depth on how to use HTMX.
 
-## HTMX - Load/Save Pattern
-Supposing the user clicks a button that requires some operation to be preformed by the webserver that may take time. It is important to give the user some feedback to indicate something is happening. Dart 2 uses a save/load alert pattern. The button is clicked normally triggering a `hx-get` request. The request returns an alert element that on load fires a `hx-post` request, normally to the same url. The alert then replaces itself with the results of the `hx-post`.
+## HTMX - Data Loading Cycle
+When loading data to a page the element (page or input) making the request should not directly call the function to load the data itself. Instead the element should make a request using hx-get (or hx-post if a file is involved) to a url that will return a `core.forms.save_load_component()` component. The component will contain an additional hx-get or hx-post call that will then call the function to request data. In the meantime a loading dialog will be displayed on the page for the user to look at (it's better than watching paint dry). Once the data has been compiled on the server, it can be sent back and swapped on to the page.
 
-For example, the following HTML renders a button on the page:
+Page loads -> HTMX request is sent -> function returns loading alert -> loading alert sends HTMX request -> function returns data
 
-```HTML
-<button class="btn btn-primary btn-sm" name="add_sample" hx-get="/en/core/sample_config/hx/new/" hx-target="#div_id_sample_type_holder"><!--?xml version="1.0" ?-->
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-square" viewBox="0 0 16 16">  
-	<path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"></path>
-	<path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"></path>
-</svg>
-</button>
+## Example of loading data from a Plankton excel file
+In this example we'll step though the data load cycle using the loading of MS Excel based plankton data.
+
+### Page Loads
+Starting with the HTML page we're looking at the body of the Load Sample from file card
+![image](https://github.com/upsonp/dart2/assets/3355126/d251f242-50a5-408b-a376-d890c5ccaf4f)
+
+From `core/templates/core/mission_plankton.html`
+```html
+<form id="form_id_plankton_upload" hx-encoding="multipart/form-data" onkeydown="return event.key != 'Enter';">
+    <input type="hidden" name="mission_id" value="{{ mission.pk }}" />
+    <div class="row">
+        <div class="col">
+            {# choose file input #}
+            <input id="id_input_sample_file" class="form-control form-control-sm"
+                {# for now plankton comes from an xls file so only allow xls types. #}
+                type="file" name="plankton_file" accept=".xls,.xlsx,.xlsm"
+                hx-trigger="change"
+                hx-get="{% url 'core:mission_plankton_load_plankton' mission.pk %}"
+                hx-swap="none"
+            />
+        </div>
+    </div>
+    <div id="div_id_message" class="row"></div>
+    <div id="div_id_plankton_form" class="row"></div>
+</form>
+
 ```
-The button:  
+* `hx-get=[url]` - HTMX Request: Make a GET request to the provided url upon trigger  
+* `hx-trigger='change'` - When the value of this input field changes, trigger the element HTMX Request
+* `hx-swap="none"` - Normally whatever is returned from the HTMX Request will be swapped into this element, in this case we don't want that. The returned objects will have hx-swap-oob attributes that specify where on the page they should be placed.
 
-![image](https://github.com/upsonp/dart2/assets/3355126/70b508fd-00ff-4e72-8507-8ef82a24ee78)  
+### HTMX request is sent
+When the user clicks on the input element and selects a file to load an HTMX GET request is sent to the specified URL. The URL definition is located in the `core/views_mision_plankton.py` module and points to the `load_plankton` function.  
 
-Clicking the button will submit a `hx-get` request to "/en/core/sample_config/hx/new/" and call the following python code:
+From 'core/views_mission_plankton.py`
+```python
+plankton_urls = [
+    path('plankton/<int:pk>/', PlanktonDetails.as_view(), name="mission_plankton_plankton_details"),
+    path('plankton/load/<int:mission_id>/', load_plankton, name="mission_plankton_load_plankton"),  # <-- URL being called
+    path('plankton/import/<int:mission_id>/', import_plankton, name="mission_plankton_import_plankton"),
+    path('plankton/list/<int:mission_id>/', list_plankton, name="mission_plankton_list_plankton"),
+    path('plankton/db/<int:mission_id>/', get_plankton_db_card, name="mission_plankton_get_plankton_db_card"),
+    path('plankton/biochem/', upload_plankton, name="mission_plankton_biochem_upload_plankton"),
+]
+```
 
-```python        
-def new_sample_config(request, **kwargs):
-    if request.method == "GET":
+### Function returns loading alert
+In the first part of the function the request received is a 'GET' request, which will create a save_load_component, to indicate to the user something is happening.
 
-        # return a loading alert that calls this methods post request
-        url = reverse_lazy("core:new_sample_config")
+```python
+def load_plankton(request, **kwargs):
+    mission_id = kwargs['mission_id']
 
+    if request.method == 'GET':
+        # you can only get the file though a POST request
+        url = reverse_lazy('core:mission_plankton_load_plankton', args=(mission_id,))
         attrs = {
-            'id': "div_id_loaded_sample_type_message",
+            'component_id': 'div_id_message',
             'message': _("Loading"),
             'alert_type': 'info',
-            'hx_post': url,
-            'hx_target': "#div_id_sample_type_holder"
+            'hx-trigger': "load",
+            'hx-swap-oob': 'true',
+            'hx-post': url,
         }
-        soup = forms.SaveLoadComponent(**attrs)
+        load_card = forms.save_load_component(**attrs)
+        return HttpResponse(load_card)
+    elif request.method == 'POST':
 
-        return HttpResponse(soup)
-    elif request.method == "POST":
-        ....
 ```
+* Create the save_load_component with the id 'div_id_message' 
+* hx-trigger says to trigger a request to this components HTMX request   
+* hx-swap-oob says to swap the component onto the page where there is an existing 'div_id_message' element  
+* hx-post says this component should call the provided url as a POST request when triggered, the URL provided points back to this same function. Only next time we get here the request.method will be 'POST'
 
-which returns the following HTML:
+### Loading alert sends HTMX request
+A loading alert is displayed to the user
+
+HTTP Response contains the following HTML
 ```HTML
-<div hx-post="/en/core/sample_config/hx/new/" hx-target="#div_id_sample_type_holder" hx-trigger="load" id="div_id_loaded_sample_type_message">
+<div alert_type="info" hx-post="/en/core/plankton/load/24/" hx-swap-oob="true" hx-trigger="load" id="div_id_message">
     <div class="alert alert-info mt-2">
-        Loading
-        <div class="progress">
+        <div id="div_id_message_message">Loading</div>
+        <div class="progress" id="progress_bar">
             <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%"></div>
         </div>
     </div>
 </div>
 ```
+The term `alert` refers to a Bootstrap styled element, but the element contains HTMX information to initiate the next part of the loading process.
+* `hx-post=[url]` - this next call will be an HTMX POST request to the specificed URL
+* `hx-swap-oob="true"` - The element, when recieved by a webpage, should be placed on the page where the id for this element `id="div_id_message"` is located
+* `hx-trigger="load"` - Trigger the HTMX request as soon as this element is swapped onto the page
 
-which is displayed to the user as:
-![image](https://github.com/upsonp/dart2/assets/3355126/923f640f-0cbd-4050-ac65-ed7bb85cff21)
+The HTML is displayed to the user is:
+![image](https://github.com/upsonp/dart2/assets/3355126/a9a7dd75-3344-466a-8af4-1bd58c09b728)
 
-Once the load dialog is visible on the page a `hx-post` request is made to the "/en/core/sample_config/hx/new/" url submitting details that are on the page. At that point the details are processed and the post request will return html to replace the load dialog.
-
+### Function returns data
+Similarly to the first HTMX Request, this call calls the same function
 ```python
-def new_sample_config(request, **kwargs):
-    if request.method == "GET":
-        ...
-    elif request.method == "POST":
+plankton_urls = [
+    path('plankton/<int:pk>/', PlanktonDetails.as_view(), name="mission_plankton_plankton_details"),
+    path('plankton/load/<int:mission_id>/', load_plankton, name="mission_plankton_load_plankton"),  # <-- URL being called
+    path('plankton/import/<int:mission_id>/', import_plankton, name="mission_plankton_import_plankton"),
+    path('plankton/list/<int:mission_id>/', list_plankton, name="mission_plankton_list_plankton"),
+    path('plankton/db/<int:mission_id>/', get_plankton_db_card, name="mission_plankton_get_plankton_db_card"),
+    path('plankton/biochem/', upload_plankton, name="mission_plankton_biochem_upload_plankton"),
+]
+```
 
-        if 'sample_file' not in request.FILES:
-            soup = BeautifulSoup('<div id="div_id_sample_type_holder"></div>', 'html.parser')
+Except this time the function is called as a POST request. This time the function reads the provided excel file into a Pandas DataFrame, constructs a form showing the user options and then sends the form back to be displayed on the page where further actions can be taken.
+```python
+def load_plankton(request, **kwargs):
+    mission_id = kwargs['mission_id']
 
-            div = soup.new_tag('div')
-            div.attrs['class'] = 'alert alert-warning mt-2'
-            div.string = _("File is required before adding sample")
-            soup.find(id="div_id_sample_type_holder").append(div)
+    if request.method == 'GET':
+       # request.method == POST this time
+    elif request.method == 'POST':
+        soup = BeautifulSoup('', 'html.parser')
+
+        message_div = soup.new_tag('div')
+        message_div.attrs['class'] = "mt-2"
+        message_div.attrs['id'] = "div_id_message"
+        message_div.attrs['hx-swap-oob'] = "true"
+        soup.append(message_div)
+
+        form_div = soup.new_tag('div')
+        form_div.attrs['class'] = "row"
+        form_div.attrs['id'] = "div_id_plankton_form"
+        form_div.attrs['hx-swap-oob'] = "true"
+        soup.append(form_div)
+
+        attrs = {
+            'component_id': 'div_id_message_alert',
+            'message': _("Success"),
+            'alert_type': 'success',
+            'hx-swap-oob': 'true',
+        }
+        if 'plankton_file' not in request.FILES:
+            attrs['message'] = 'No file chosen'
+            attrs['alert_type'] = 'warning'
+            post_card = forms.blank_alert(**attrs)
+            message_div.append(post_card)
+
             return HttpResponse(soup)
 
-        file = request.FILES['sample_file']
-        file_name, file_type, data = process_file(file)
+        file = request.FILES['plankton_file']
 
-        if 'config_id' in kwargs:
-            config = models.SampleTypeConfig.objects.get(pk=kwargs['config_id'])
-            tab, skip, field_choices = get_headers(data, config.file_type, config.tab, config.skip)
-            sample_config_form = forms.SampleTypeConfigForm(instance=config, field_choices=field_choices)
-        else:
-            tab = int(request.POST['tab']) if 'tab' in request.POST else 0
-            skip = int(request.POST['skip']) if 'skip' in request.POST else -1
+        #determine the file type
+        debug_logger.debug(file)
 
-            tab, skip, field_choices = get_headers(data, file_type, tab, skip)
-            file_initial = {"file_type": file_type, "skip": skip, "tab": tab}
-            if 'sample_type' in kwargs:
-                file_initial['sample_type'] = kwargs['sample_type']
-            sample_config_form = forms.SampleTypeConfigForm(initial=file_initial, field_choices=field_choices)
+        # the file can only be read once per request
+        data = file.read()
+        file_type: str = file.name.split('.')[-1].lower()
 
-        html = render_crispy_form(sample_config_form)
-        return HttpResponse(html)
+        if file_type.startswith('xls'):
+            debug_logger.debug("Excel format detected")
+
+            # because this is an excel format, we now need to know what tab and line the header
+            # appears on to figure out if this is zoo or phyto plankton
+            tab = int(request.POST['tab'] if 'tab' in request.POST else 1)
+            tab = 1 if tab <= 0 else tab
+
+            header = int(request.POST['header'] if 'header' in request.POST else -1)
+            dict_vals = request.POST.copy()
+            dict_vals['tab'] = tab
+            dict_vals['header'] = header
+
+            try:
+                dataframe = get_excel_dataframe(stream=data, sheet_number=(tab-1), header_row=(header-1))
+                start = dataframe.index.start if hasattr(dataframe.index, 'start') else 0
+                dict_vals['header'] = max(start + 1, header)
+
+                # If the file contains a 'What_was_it' column, then this is a zooplankton file.
+                # problem is the column may be uppercase, lowercase, may be a mix, may contain spaces or
+                # underscores and may or may not end with a question mark. It very typically is the last column,
+                # unless a 'comment' column is present.
+
+                table_html = dataframe.head(10).to_html()
+                table_soup = BeautifulSoup(table_html, 'html.parser')
+                table = table_soup.find('table')
+                table.attrs['class'] = "table table-striped"
+
+                table_div = soup.new_tag('div')
+                table_div.attrs['class'] = 'vertical-scrollbar'
+                table_div.append(table)
+            except ValueError as e:
+                logger.exception(e)
+                attrs = {
+                    'component_id': "div_id_plankton_table",
+                    'alert_type': "danger",
+                    'message': e.args[0]
+                }
+                table_div = forms.blank_alert(**attrs)
+
+            form = forms.PlanktonForm(dict_vals, mission_id=mission_id)
+            form_html = render_crispy_form(form)
+
+            form_soup = BeautifulSoup(form_html, 'html.parser')
+            form_soup.append(table_div)
+
+            form_div.append(form_soup)
+
+            return HttpResponse(soup)
 ```
 
 ## HTMX error
