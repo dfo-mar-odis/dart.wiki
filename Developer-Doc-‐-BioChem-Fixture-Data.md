@@ -95,41 +95,38 @@ class BCNatnlTaxonCode(models.Model):
 2. Apply the migrations on the bio_tables app `python .\manage.py migrate bio_tables`
 
 ### Update the sync_tables.py script
-1. Copy one of the sync_[table name] methods
-2. Rename the method for the new table
-3. Update the field map   
-   * The field map is an array of pairs or single strings describing how the bio_table model fields map to the biochem model fields. 
-   * The primary key doesn't need to be mapped.
-   * Foreign keys for bio_table fields must end in '_id' and should be linked via a pair
-       e.g `('data_center_code_id', 'data_center_code')`
-   * otherwise if the field names are the same in both models only the name is required
-4. update the references the bio_table model and the biochem model
+1. find the sync_all() method
+2. Add the bio_table to biochem mapping to the sync_list array. The mapping is a tuple where the first value is the model from bio_tables.models and the second value is the model from the biochem.models.
 
-```python
-def sync_taxon_codes(force_create_fixture=False):
-    field_map = [('data_center_code_id', 'data_center_code'), 'tsn', 'taxonomic_name', 'best_nodc7', 'authority',
-                 'collectors_comment', 'data_managers_comment', 'short_name', 'tsn_itis', 'aphiaid']
-
-    bio_table_model = bio_models.BCNatnlTaxonCode
-    biochem_model = biochem_models.Bcnatnltaxoncodes
-
-    return sync(bio_table_model, biochem_model, field_map, force_create_fixture)
-```
-5. Locate the `sync_all` function and add the new sync_[table name] function to the fixture_method list
 ```python
 def sync_all(force_create_fixture=False):
-    updated = force_create_fixture
-    fixture_methods = [sync_data_centers(), sync_units(), sync_data_retrievals(), sync_analysis(), sync_storage(),
-                       sync_sample_handeling(), sync_preservation(), sync_data_types(), sync_taxon_codes()]
+    sync_list = [
+        (bio_models.BCDataCenter, biochem_models.Bcdatacenters),
+        (bio_models.BCUnit, biochem_models.Bcunits),
+        (bio_models.BCDataRetrieval, biochem_models.Bcdataretrievals),
+        (bio_models.BCAnalysis, biochem_models.Bcanalyses),
+        (bio_models.BCStorage, biochem_models.Bcstorages),
+        (bio_models.BCSampleHandling, biochem_models.Bcsamplehandlings),
+        (bio_models.BCPreservation, biochem_models.Bcpreservations),
+        (bio_models.BCDataType, biochem_models.Bcdatatypes),
+        (bio_models.BCNatnlTaxonCode, biochem_models.Bcnatnltaxoncodes),
+        (bio_models.BCGear, biochem_models.Bcgears),
+        (bio_models.BCSex, biochem_models.Bcsexes),
+        (bio_models.BCLifeHistory, biochem_models.Bclifehistories),
+        (bio_models.BCCollectionMethod, biochem_models.Bccollectionmethods),
+    ]
 
-    for method in fixture_methods:
-        updated = updated or method
+    updated = force_create_fixture
+
+    for sync_model in sync_list:
+        updated = updated or sync(sync_model[0], sync_model[1], force_create_fixture)
 
     if updated:
         print("Exporting new fixture file")
         create_fixture()
+
 ```
-6. Open a Django shell `python -Xutf8 .\manage.py shell` and run the sync command
+3. Open a Django shell `python -Xutf8 .\manage.py shell` and run the sync command
 *************************************************
 **Important Note**  
 The `-Xutf8` flag is important to convert unicode characters properly
@@ -139,7 +136,7 @@ from bio_tables import sync_tables
 sync_tables.connect( --connection details here-- )
 sync_tables.sync_all()
 ```
-7. Commit the updates to the GitHub repo
+4. Commit the updates to the GitHub repo
 
 ## Default Fixtures
 Default fixtures are used as a way to configure the DART application. Normally defaults are provided in models (e.g core/models.py ElogFileConfiguration), but a fixture file can be placed in a dart/settings/ directory that can be used to provide organization specific defaults. For example DART requires specific fields are present when reading data from an Elog file. This is done by mapping from a required field to a named field in the log file (i.e lead_scientist --> PI). Not all organizations use the same labeling in their elog files so a DefaultElogConfiguration.json file can be created for an organization then placed in the dart/settings/ directory (ignored by git) where it will be loaded to modify the BIO specific defaults for Elog.
