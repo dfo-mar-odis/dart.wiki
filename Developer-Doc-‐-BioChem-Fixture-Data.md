@@ -34,8 +34,9 @@ sync_tables.sync_all()
 ## updating the sync_tables.py script to add a BioChem Table
 
 ### Create the unmanaged model
-The *unmanaged* table must be in the biochem\models.py file. To get an unmanaged model:
-  1. Make sure you have connection details to the Biochem account and server tables are being copied from
+The *unmanaged* table must be in the biochem\models.py file. These models are the tables as they appear on the Oracle DB account where the data is copied from  
+To get an unmanaged model:
+  1. Make sure you have connection details to the Biochem account and server where tables are being copied from
   2. Open a django shell with `python .\manage.py shell`
   3. Import the sync_tables library with `from bio_tables import sync_tables`
   4. run `sync_tables.connect('username', 'password', 'server_name', 'host_address', port_number)`  replacing the relevant connection data.  
@@ -45,6 +46,7 @@ The *unmanaged* table must be in the biochem\models.py file. To get an unmanaged
   7. remove references to 'db_comments', which is unsupported by SQLite
 
 ### Create the bio_tables model
+The bio_tables.models are local copies of the Oracle tables.  
 Add the model to the bio_tables\models.py
   1. Copy the same model from biochem\models.py to bio_tables\models.py
   2. Remove the `class Meta:` reference from the bio_tables\models.py reference
