@@ -28,7 +28,8 @@ When uploading files using the browser's file chooser from a web form, the form 
 ```
 
 ## Elog
-Elog files are loaded though the `dart2/core/parsers/elog.py` module that will break a log file into messages, add instruments/stations to the local database and then pull out required elements based on the core.models.ElogConfig settings. The default settings can be overridden by supplying a DefaultElogConfiguration.json file in the `dart2/settings/` directory, but settings can also be modified per mission using the Elog config form accessed from the Mission Events page next to the button used to select an Elog file.
+Elog files are loaded though the `dart2/core/parsers/elog.py` module that will break a log file into messages, add instruments/stations to the local database and then pull out required elements based on the core.models.ElogConfig settings. The default settings can be overridden by supplying a DefaultElogConfiguration.json file in the `dart2/settings/` directory, but settings can also be modified per mission using the Elog config form accessed from the Mission Events page next to the button used to select an Elog file.  
+
 ![image](https://github.com/upsonp/dart2/assets/3355126/6b5adfb6-3616-4355-897f-4f084bcdcb39)
 
 ## CTD
