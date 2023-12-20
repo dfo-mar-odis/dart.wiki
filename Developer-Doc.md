@@ -11,12 +11,25 @@
 # File Loading
 Where possible the user can open a file dialog through any browsers standard file input to select individual files. Files are typically process through the use of parsers that reside in the `dart2/core/parsers/` directory. 
 
-DART has the easygui package that does allow for a file/directory selection dialog to be shown to the user from the python side if there is a requirement for the user to select a directory to access files. An example is when the user is asked to enter the directory where BTL/ROS files exist. The user can either copy the directory address into the text field on the Mission Samples page or they can use the 'choose dir' button. Using a web browser based file dialog is faster and much more dependable.
+DART has the easygui package that does allow for a file/directory selection dialog to be shown to the user from the python side if there is a requirement for the user to select a directory to read/write files.  
 
-Forms that require uploading files should contain the `enctype="multipart/form-data"` attribute or `hx-encoding="multipart/form-data"` if using an HTMX form
+An example is when the user is asked to enter the directory where BTL/ROS files exist. Using a web browser based file chooser is faster and much more dependable, but only allows access to individual files a user has chosen. In the case of reading BTL files, some of the data to identify a sensor resides in an accompanying ROS file. Web browsers are by design restricted from accessing local hard drives. In order to use a browser's file chooser the user would have to select both the BTL and ROS file, both files would then have to be transferred by HTTP protocol to the application, decoded and synchronized. In this case it is easier and more efficient to use the easygui file chooser to allow the user to select a directory. Python then has direct access to work with the files.
+
+When uploading files using the browser's file chooser from a web form, the form requires either `enctype="multipart/form-data"` or `hx-encoding="multipart/form-data"`. 
+
+```HTML
+<form id="id_form_load_samples" enctype="multipart/form-data">
+
+<input type="file" name="sample_file" accept=".dat,.csv,.xls,.xlsx,.xlsm" />
+
+<!-- Form elements here -->
+
+</form>
+```
 
 ## Elog
-Elog files are loaded though the `dart2/core/parsers/elog.py` module that will break a log file into messages, add instruments/stations to the local database and then pull out required elements based on the core.models.ElogConfig settings. These settings can be overridden by supplying a DefaultElogConfiguration.json file in the `dart2/settings/` directory.
+Elog files are loaded though the `dart2/core/parsers/elog.py` module that will break a log file into messages, add instruments/stations to the local database and then pull out required elements based on the core.models.ElogConfig settings. The default settings can be overridden by supplying a DefaultElogConfiguration.json file in the `dart2/settings/` directory, but settings can also be modified per mission using the Elog config form accessed from the Mission Events page next to the button used to select an Elog file.
+![image](https://github.com/upsonp/dart2/assets/3355126/6b5adfb6-3616-4355-897f-4f084bcdcb39)
 
 ## CTD
 For CTD data (loaded from SeaBird .BTL files), DART has the user point to a specified directory where the files exist. The .BTL files often have a complementary .ROS files that contains sensor data used to populate the SampleType table if the .ROS file exists. Because of the complex relationship between a .BTL and .ROS file the files cannot be easily uploaded using the standard browser file input dialog. Bottle files are processed by the `dart2/core/parsers/ctd.py` module that will create core.models.SampleType objects that get combined with a core.models.Bottle objects to create a key to find core.model.Sample objects that represent data of a type (SampleType) for a given bottle.
