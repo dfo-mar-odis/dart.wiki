@@ -4,8 +4,8 @@
 * HTML
 * [HTMX](https://htmx.org/)
 
-[Application Layout](Developer-Doc-‐-Application-Layout)  
-[Database Models](Developer-Doc-‐-Database-Models)  
+[Application Layout](Developer-Doc ‐ Application-Layout)  
+[Database Models](Developer-Doc ‐ Database-Models)  
 [Fixture/Default Database Data](Developer-Doc-‐-BioChem-Fixture-Data)  
 
 # File Loading
