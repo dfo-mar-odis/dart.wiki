@@ -1,9 +1,16 @@
 # DART 2.0 (DFO At-sea Reporting Template)
-DART is intended for two main purposes. The first is to facilitate linking events (primarily recorded through ELog, but may be manually entered) to data collected from CTD cast to processed sample data for real-time at-sea reporting. The second is to facilitate quality control and marshaling of CTD and sample data into the national BIOChem database.
+DART is intended for two main purposes. 
+* At-sea reporting
+* Upload data to BioChem
+## At-sea reporting
+When at sea DART needs to be setup as a standalone instance on a sea-going machine. There is no guarantee of an internet connection. DART will have to have access to Elog log, CTD BTL and various sample files (Eg. Salt, Oxygen and Chlorophyll). This could be done over a local network or using USB devices to transfer files from various locations around the ship to the DART machine.  
 
-In regards to the first part, DART has a need to be setup as a standalone instance on a sea-going machine, with access to Elog log files, CTD BTL files and various sample files (Eg. Salt, Oxygen and Chlorophyll). Users can start the application as a standalone server using the python based Daphne server with SQLlite as a back-end database. The application is accessed through a web browser interface over a localhost.
+To facilitate these requirements DART has been designed to run on a standalone python based Daphne server with SQLlite as a back-end database. The application is accessed through a web browser interface over a localhost using the 8000 port (localhost:8000).
 
-In regards to the second part, the application is run the same way as if it was running at-sea, but an Oracle Database connection is supplied in the .env file to allow for uploading data from the local SQLlite database to a BioChem staging database where the data will be discovered and pulled into the national BioChem database.
+## Upload data to BioChem
+After a sea going mission has completed DART is then used to load calibrated data and additional samples processed in labs. Once all the data has been collected it gets uploaded to the national BioChem database. This is done by creating BioChem staging tables that are then uploaded to an Oracle staging database and pulled into BioChem using processing scripts.
+
+The application is run the same way as if it was running at-sea, but an Oracle Database connection is supplied by the data processing team to allow for uploading data from the local SQLlite database to BioChem staging tables where the data will be discovered and pulled into the national BioChem database.
 
 # Documentation
 * User Documentation is provided with the application and is accessed using the circle-question mark icon in the top left of the webpage
