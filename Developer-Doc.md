@@ -1,8 +1,8 @@
 # Prerequisite Knowledge
-* Django
-* Python  
+* [Django](https://www.djangoproject.com/)
+* [Python](https://www.python.org/)  
 * HTML
-* HTMX
+* [HTMX](https://htmx.org/)
 
 [Application Layout](Developer-Doc---Application-Layout)  
 [Database Models](Developer-Doc---Database-Models)  
