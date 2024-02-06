@@ -1,4 +1,4 @@
-# DART 2.0 (DFO At-sea Reporting Template)
+# DART (DFO At-sea Reporting Template)
 DART is intended for two main purposes. 
 * At-sea reporting
 * Upload data to BioChem
