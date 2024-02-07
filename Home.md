@@ -35,7 +35,7 @@ The first time running may take several minutes. When you see `Listening on TCP 
 To stop the server close the command window
 
 # Settings
-The .env file can be modified to change the name of the local_dart.sqlite3 database used by the application to record user settings or to turn on debugging if the application is giving unhelpful 500 server errors, but it will work as is by default.
+The .env file can be modified to change the name of the local_dart.sqlite3 database used by the application to record user settings or to turn on debugging if the application is giving unhelpful 500 server errors, but it will work as is by default. If the .env file is missing, copy the .env_sample file, naming the copy to .env
 
 # Starting DART
 
