@@ -13,7 +13,7 @@ Dart is a standalone Django web application. It uses a python based Daphne web s
 
 ## Somethings to be aware of
 ### Form Update Pattern
-When dealing with forms the typical pattern is to call a url using an `hx-get="<url here>"` call, the called function will return an alert indicating something is happening, but the alert will contain an `hx-post="<url here>"` and `hx-trigger="load"` attributes that will then re-call the same function to do the actual work.
+When dealing with forms the typical pattern is to call a url using an `hx-get="<url here>"`. The called function will return an alert indicating to the user something is happening, but the alert will contain `hx-post="<url here>"` and `hx-trigger="load"` attributes that will then call a function to do the actual work. Typically get requests (hx-get) are done when loading content whereas post requests (hx-post) is done when something is to be changed.
 
 ### File Loading
 Where possible the user can open a file dialog through any browsers standard file input to select individual files. Files are typically process through the use of parsers that reside in the `dart/core/parsers/` directory. 
