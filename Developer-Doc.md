@@ -11,9 +11,10 @@
 # DART
 Dart is a standalone Django web application. It uses a python based Daphne web server to handle serving web content to load and modify data stored in a Sqlite3 database. Interactions with the web forms is primarily done though the use of HTMX which allows most of the web page updates to be done using python functions that are called using HTTP URLs. HTMX is an Ajax library that is configured to make URL calls to a web server and then swap in the response from the web server to specified parts of the webpage. This means the whole page doesn't need to be updated every time an update takes place, HTMX only changes the relevant part of the page.
 
+## Somethings to be aware of
+### Form Update Pattern
 When dealing with forms the typical pattern is to call a url using an `hx-get="<url here>"` call, the called function will return an alert indicating something is happening, but the alert will contain an `hx-post="<url here>"` and `hx-trigger="load"` attributes that will then re-call the same function to do the actual work.
 
-## Somethings to be aware of
 ### File Loading
 Where possible the user can open a file dialog through any browsers standard file input to select individual files. Files are typically process through the use of parsers that reside in the `dart/core/parsers/` directory. 
 
