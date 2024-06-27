@@ -1,2 +1,3 @@
-Work in progress data model
-![DART_data_model](https://github.com/upsonp/dart2/assets/3355126/a36744c5-09a5-4429-a381-b0b20ad77400)
+Work in progress data model  
+
+![dart_full_model](https://github.com/dfo-mar-odis/dart/assets/3355126/0ba87076-cd93-4316-a3f2-145d20880e1c)
