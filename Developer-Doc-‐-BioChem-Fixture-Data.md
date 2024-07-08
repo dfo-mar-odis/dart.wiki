@@ -1,4 +1,4 @@
-Fixtures are a method that can be used in Django to load default data into a database. 
+BioChem is a Canadian national database to track biological and chemical ocean conditions. The first purpose of Dart is to allow scientists to compile data to produce At-Sea reports. The second purpose of Dart is to load that data to the national BioChem database. To upload data to BioChem Dart comes with a copy of the lookup tables used by BioChem for classifying and preforming quality control on data. To do this Dart uses fixture files (a Django feature) to load default data into Dart lookup tables that mirror BioChem lookup tables.
 
 # Create a fixture file (dumpdata)
 To create a fixture use the Django command `python -Xutf8 manage dumpdata --indent 4 [your model] -o [file name].json`, this will dump data in the exiting database to a JSON (JavaScript Object Notation) file that can then be loaded into other database with a model matching the 'your model' part of the command. 
@@ -10,12 +10,15 @@ When dumping data using this method the `-Xutf8` flag is **very** important to a
 To load data from a fixture file use the Django command `python manage loaddata [file name]`, if the JSON file is in a Django fixture directory the fixture will be loaded into the database overriding values in the database.
 
 # DART Fixtures
-Fixtures are being used in two ways currently in DART. 
+Fixtures are currently being used in two ways in DART. 
+1. To load Biochem fixtures into mission databases.
+    - Each 'mission' database has a full copy of the BioChem fixtures loaded into it to deal with mapping Dart sample types to BioChem datatypes.
+2. To load default sample type mappings, file configurations, initial stations and geographic regions.
 
 ## BioChem Fixtures (local BioChem codes)
 BioChem values, such as the BCDATACENTER values, are intended to be rarely updated, but may require updates if new values are added to the BioChem database. These fixtures reside in the core/fixtures/ folder. 
 
-According to notes on the MS Access AZMP template BioChem (BC) tables on the BC Staging account are updated daily if there are new or updated values added to the main BioChem database. DART is being designed so that a user can enter Oracle details for a personal location to store tables outside of the BioChem staging account. To do this previously a user would have to copy the BC tables DART requires into their personal space, and then keep the tables up-to-date.
+According to notes on the MS Access AZMP template, BioChem (BC) tables on the BC staging account are updated daily if there are new or updated values added to the main BioChem database. DART is being designed so that a user can enter Oracle details for a personal location to store tables outside of the BioChem staging account. To do this previously a user would have to copy the BC tables DART requires into their personal space, and then keep the tables up-to-date.
 
 Instead DART now uses fixture files in the dart/bio_tables/fixtures/ directory. Upon starting with the start_dart.bat script DART will create the database and then load the fixtures, or update the fixtures if they've been updated in the GitHub Repo. To update these fixtures you must have a connection to the BioChem staging account. 
 1. In the dart directory open a command line and use the `python -Xutf8 manage.py shell` command to start a local Django test server. 
