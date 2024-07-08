@@ -6,6 +6,22 @@ When loading data to a page the element (page or input) making the request shoul
 
 Page loads -> HTMX request is sent -> function returns loading alert -> loading alert sends HTMX request -> function returns data
 
+```mermaid
+sequenceDiagram
+ Browser->>Server: hx-get request
+ Server->>Function Call: Request and parameters
+ Function Call->>Server: HTML for save/load component with hx-post call embedded
+ Server->>Browser: HTML for save/load component
+ Browser->>Browser: Update page with HTML for save/load component
+ Browser->>Server: Open Websocket
+ Browser->>Server: hx-post request
+ Server->>Function Call: Request and parameters
+ Function Call->>Function Call: Do Work, notify server of work done through websocket
+ Function Call->>Server: Return HTML for success/failure message component
+ Server->>Browser: HTML for success/failure message component
+ Browser->>Browser: Update/Replace HTML for save/load component with HTML for success/failure message.
+```
+
 ## Example of loading data from a Plankton excel file
 In this example we'll step though the data load cycle using the loading of MS Excel based plankton data.
 
