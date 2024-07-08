@@ -50,9 +50,66 @@ From `core/templates/core/mission_plankton.html`
 </form>
 
 ```
-* `hx-get=[url]` - HTMX Request: Make a GET request to the provided url upon trigger  
-* `hx-trigger='change'` - When the value of this input field changes, trigger the element HTMX Request
-* `hx-swap="none"` - Normally whatever is returned from the HTMX Request will be swapped into this element, in this case we don't want that. The returned objects will have hx-swap-oob attributes that specify where on the page they should be placed.
+
+```html
+<form id="form_id_plankton_upload" hx-encoding="multipart/form-data" onkeydown="return event.key != 'Enter';">
+```
+Start by setting up the form using hx-encoding to indicate we're sending a file and disable submitting the form if they user presses the enter key
+
+```html
+    <input type="hidden" name="mission_id" value="{{ mission.pk }}" />
+```
+Create a hidden input to hold the value that will be passed to the server to indicate what the mission ID we're interacting with is.
+
+```html
+    <div class="row">
+        <div class="col">
+            {# choose file input #}
+```
+Layout the input and 'choose file' button as a row.
+
+```html
+            <input id="id_input_sample_file" class="form-control form-control-sm"
+                type="file" name="plankton_file" accept=".xls,.xlsx,.xlsm"
+```
+This is the standard code for creating an HTML File Chooser input field that accepts .xls type files
+
+```html
+                hx-trigger="change"
+```
+When the value of the input dialog changes, trigger the request
+
+```html
+                hx-get="{% url 'core:mission_plankton_load_plankton' mission.pk %}"
+```
+When triggered, call the function associated with the url 'core:mission_plankton_load_plankton'
+
+```html
+                hx-swap="none"
+```
+When the function returns we don't want to override **this** component with the response so set the hx-swap to none, which means do nothing with the response. Instead, the HTML for the save/load component will use hx-swap-oob (swap out of band) to replace another component somewhere else on the page.
+
+```html
+            />
+        </div>
+    </div>
+```
+close the layout for the HTML row containing the choose file input and button
+
+```html
+    <div id="div_id_message" class="row"></div>
+```
+The response from the hx-get request will return HTML for a save/load component that will have an hx-swap-oob pointing to `#div_id_message` which will place the html for the save/load component inside this row.
+
+```html
+    <div id="div_id_plankton_form" class="row"></div>
+```
+This is an area to display data from the file to the user so they know what is being loaded.
+
+```html
+</form>
+```
+close the form element
 
 ### HTMX request is sent
 When the user clicks on the input element and selects a file to load an HTMX GET request is sent to the specified URL. The URL definition is located in the `core/views_mision_plankton.py` module and points to the `load_plankton` function.  
@@ -92,13 +149,13 @@ def load_plankton(request, **kwargs):
     elif request.method == 'POST':
 
 ```
-* Create the save_load_component with the id 'div_id_message' 
-* hx-trigger says to trigger a request to this components HTMX request   
-* hx-swap-oob says to swap the component onto the page where there is an existing 'div_id_message' element  
-* hx-post says this component should call the provided url as a POST request when triggered, the URL provided points back to this same function. Only next time we get here the request.method will be 'POST'
+* Create the save_load_component with the id 'div_id_message', which is an HTML element noted above that is already on the page
+* hx-trigger: make a request when this components is loaded onto the user's page
+* hx-swap-oob: swap this component onto the page where there is an existing 'div_id_message' element  
+* hx-post: once triggered, this component should call the provided url as a POST request. The URL provided points the same function the hx-get request called, which is this function. Only next time we get here the request.method will be a 'POST' request
 
 ### Loading alert sends HTMX request
-The HTTP Response contains the following HTML
+The hx-get request returns an HTTP Response contains the following HTML, which will replace the `<div id="div_id_message" class="row"></div>` element on the user's page.
 ```HTML
 <div alert_type="info" hx-post="/en/core/plankton/load/24/" hx-swap-oob="true" hx-trigger="load" id="div_id_message">
     <div class="alert alert-info mt-2">
@@ -110,11 +167,11 @@ The HTTP Response contains the following HTML
 </div>
 ```
 The term `alert` refers to a Bootstrap styled element, but the element contains HTMX information to initiate the next part of the loading process.
-* `hx-post=[url]` - this next call will be an HTMX POST request to the specificed URL
-* `hx-swap-oob="true"` - The element, when recieved by a webpage, should be placed on the page where the id for this element `id="div_id_message"` is located
-* `hx-trigger="load"` - Trigger the HTMX request as soon as this element is swapped onto the page
+* `hx-trigger="load"` - Trigger a new the HTMX request as soon as this element is swapped onto the user's page
+* `hx-post=[url]` - this next call will be an HTMX POST request to the specified URL
+* `hx-swap-oob="true"` - The element, when received by a webpage, should be placed on the page where the id for this element `id="div_id_message"` is located
 
-The HTML is displayed to the user is:
+The HTML displayed to the user looks like this on the page:
 ![image](https://github.com/upsonp/dart2/assets/3355126/a9a7dd75-3344-466a-8af4-1bd58c09b728)
 
 ### Function returns data
@@ -130,7 +187,7 @@ plankton_urls = [
 ]
 ```
 
-Except this time the function is called as a POST request. This time the function reads the provided excel file into a Pandas DataFrame, constructs a form showing the user options and then sends the form back to be displayed on the page where further actions can be taken.
+Except this time the function is called as a POST request and contains the excel file data, which is read into a Pandas DataFrame. The function then constructs a form showing the user options and then sends the form back to be displayed on the page where further actions can be taken.
 ```python
 def load_plankton(request, **kwargs):
     mission_id = kwargs['mission_id']
