@@ -1,5 +1,5 @@
 # HTMX
-Dart 2 makes use of the [HTMX API](https://htmx.org/) to call python functions and replace HTML elements on a page with HTML returned from the python function. This documentation will describe HTMX patterns for how Dart 2 implements function calls, but will not go into depth on how to use HTMX.
+Dart makes use of the [HTMX API](https://htmx.org/) to call python functions and replace HTML elements on a page with HTML returned from the python function. This documentation will describe HTMX patterns for how Dart implements function calls, but will not go into depth on how to use HTMX.
 
 ## HTMX - Data Loading Cycle
 When loading data to a page the element (page or input) making the request should not directly call the function to load the data itself. Instead the element should make a request using hx-get (or hx-post if a file is involved) to a url that will return a `core.forms.save_load_component()` component. The component will contain an additional hx-get or hx-post call that will then call the function to request data. In the meantime a loading dialog will be displayed on the page for the user to look at (it's better than watching paint dry). Once the data has been compiled on the server, it can be sent back and swapped on to the page.
