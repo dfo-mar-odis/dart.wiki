@@ -55,6 +55,40 @@ BTL files are produced by the CTDDAP application and require:
 
 ### Custom CSV Format
 
+Here's a markdown table for the CSV column headers:
+
+| Column Name | Description |
+|-------------|-------------|
+| EVENT_ID | ID of the event |
+| STATION | Name of the station |
+| INSTRUMENT_NAME | Name of the instrument used. Mesh size of the net in the format '202um' or a serial number/common name for a CTD |
+| INSTRUMENT_TYPE | CTD or Net, can be something else, but Dart will treat it as an 'Other' type instrument |
+| STARTING_ID | required for CTD and Nets |
+| ENDING_ID | required for CTD |
+| WIRE_OUT | required for Nets |
+| WIRE_ANGLE | required for Nets |
+| FLOW_DEPLOY | required for Nets, starting flowmeter reading |
+| FLOW_RECOVER | required for Nets, recovered flowmeter reading |
+| ACTION | Deployed, Bottom, Recovered, Aborted |
+| DATE_TIME | YYYY-MM-DD HH:MM:SS |
+| LATITUDE | required, decimal degrees |
+| LONGITUDE | required, decimal degrees |
+| SOUNDING | required |
+| DATA_COLLECTOR | required, person recording the event |
+| COMMENT | optional |
+
+Typically there will be three actions per event `DEPLOYED`, `BOTTOM`, `RECOVERED`
+
+| EVENT_ID | STATION | INSTRUMENT_NAME | INSTRUMENT_TYPE | STARTING_ID | ENDING_ID | WIRE_OUT | WIRE_ANGLE | FLOW_DEPLOY | FLOW_RECOVER | ACTION | DATE_TIME | LATITUDE | LONGITUDE | SOUNDING | DATA_COLLECTOR | COMMENT |
+|----------|---------|-----------------|-----------------|-------------|-----------|----------|------------|-------------|--------------|--------|-----------|----------|-----------|----------|----------------|---------|
+| 1 | HL_02 | CTD | CTD | 515562 | 515571 | | | | | DEPLOYED | 2025-04-27 05:15:49 | 44.270313 | -63.318406 | 150 | Jeff Jackson | |
+| 1 | HL_02 | CTD | CTD | 515562 | 515571 | | | | | BOTTOM | 2025-04-27 05:30:12 | 44.269641 | -63.318367 | 150 | Jeff Jackson | |
+| 1 | HL_02 | CTD | CTD | 515562 | 515571 | | | | | RECOVERED | 2025-04-27 05:53:59 | 44.270346 | -63.318397 | 150 | Jeff Jackson | Sounding corrected to nominal by Patrick Upson |
+| 5 | STN27 | 202um | NET | 515593 | | 168 | 0 | 36778 | 37318 | DEPLOYED | 2025-04-29 15:48:10 | 47.549584 | -52.579698 | 177.0 | Jeff Jackson | |
+| 5 | STN27 | 202um | NET | 515593 | | 168 | 0 | 36778 | 37318 | BOTTOM | 2025-04-29 16:02:16 | 47.54973 | -52.580921 | 178.6 | Jeff Jackson | |
+| 5 | STN27 | 202um | NET | 515593 | | 168 | 0 | 36778 | 37318 | RECOVERED | 2025-04-29 16:09:09 | 47.549619 | -52.580932 | 178.8 | Jeff Jackson | |
+
+
 **Required columns**:
 - `EVENT_ID`
 - `STATION` 
