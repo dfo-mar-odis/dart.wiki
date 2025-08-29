@@ -89,6 +89,85 @@ Elog files use a format configured by the elog application (https://elog.psi.ch/
 
 Andes report files are supported but follow their own specific format requirements.
 
+## Manual Event Creation
+
+### Creating a New Event
+
+1. Click the **plus (+)** button in the Event Details card
+2. Fill out the event creation form:
+
+**Required Fields:**
+- **Event ID**: Auto-populates with next sequential number for current mission (can be edited manually)
+- **Station**: Select from Global Stations dropdown or choose "create new station" (requires only station name)
+- **Instrument**: Select from mission instruments dropdown or create new instrument
+
+**For New Instruments:**
+- **Type**: Select from dropdown (CTD, Net, Mooring, Buoy, VPR, Other)
+- **Name**: 
+  - For nets: Mesh size (e.g., "202um", "76um")
+  - For CTDs: Serial number, unique name (e.g., "Blue Molly"), or "CTD"
+  - Best practice: Be specific, especially if multiple instruments of same type are used
+
+**Instrument-Specific Requirements:**
+- **CTD**: Starting Bottle ID and End Bottle ID required
+- **Net**: Starting Bottle ID, Flow Meter Start, Flow Meter End, Wire Out, Wire Angle required
+- **Other types**: Starting Bottle ID required
+
+3. Click the **green checkmark** button (replaces plus button) to create the event
+
+### Adding Actions to Events
+
+Actions track key moments during instrument deployment:
+
+**Required Fields:**
+- **Action Type**: Select from predefined list (Deployed, Bottom, Recovered, Aborted, etc.)
+- **Date/Time**: Use calendar/time picker or enter manually (follows PC date settings)
+- **Latitude**: Decimal degrees or deg/min/sec format (e.g., "44 16.2345 N")
+- **Longitude**: Decimal degrees or deg/min/sec format (e.g., "63 54.235 W")
+- **Sounding**: Water depth measurement
+
+**Optional:**
+- **Comment**: Additional notes about the action
+
+**Important Actions:**
+- **Deployed**: Instrument enters water
+- **Bottom**: Instrument reaches target depth
+- **Recovered**: Instrument returns to deck
+- **Aborted**: Event stopped (excludes event from validation)
+
+**To Add/Edit Actions:**
+1. Fill out the action form fields
+2. Click the **plus (+)** button to add the action
+3. Actions appear in a table below the form
+4. Use **pencil** button to edit existing actions (populates form)
+5. Use **minus (-)** button to delete actions
+6. Use **eraser** button to clear form fields
+
+### Adding Attachments
+
+Attachments provide additional instrument details:
+
+**Common Uses:**
+- Net mesh size specification (if not in instrument name)
+- PH sensor presence on CTD (note: PH sensors typically limited to 1,200m depth)
+
+**To Add Attachments:**
+1. Enter attachment description in the field
+2. Click **plus (+)** button to add
+3. Edit or remove using **pencil** or **minus (-)** buttons
+
+### Loading Bottle Files for Manual Events
+
+After creating an event manually, you can load associated bottle data:
+
+1. Click the **bottle** button in the Event Details card
+2. Select the `.btl` file for this event
+3. File should be processed with `.sn` file for best results
+4. Only the data portion matters (header requirements don't apply)
+5. Creates bottles in DART with attached sensor data
+
+**Note**: For events created via Andes, Elog, or CSV formats, bottles can be bulk loaded on the Samples page.
+
 ## Error Handling
 
 ### Critical Errors
@@ -100,6 +179,11 @@ Non-critical errors are logged and appear in the **File Error** card below the *
 ### Event Validation
 Issues with loaded events are displayed in the **Event Validation** card. You can correct source files and reload them to update events with corrections.
 
+### Form Validation
+- Coordinates validate format and range (lat: -90 to 90, lon: -180 to 180)
+- Deg/min/sec format requires direction indicators (N/S for latitude, E/W for longitude)
+- Validation occurs when forms are submitted
+
 ## Tips
 
 - There are no known file size limitations for imports
@@ -107,3 +191,5 @@ Issues with loaded events are displayed in the **Event Validation** card. You ca
 - The loading progress indicator shows real-time import status
 - Events can be reloaded multiple times to apply corrections
 - Always ensure BTL files have their corresponding ROS files in the same directory
+- Use specific instrument names to avoid confusion when multiple instruments are used
+- Sounding values from actions are prioritized: Bottom > Recovered > Deployed for database upload
