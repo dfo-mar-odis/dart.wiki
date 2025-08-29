@@ -115,6 +115,11 @@ Andes report files are supported but follow their own specific format requiremen
 
 3. Click the **green checkmark** button (replaces plus button) to create the event
 
+### Fixed Station Bottle files
+When an event is created a Bottle icon will be available. Attaching a .btl file to an event will populate the actions as well as load the sensor data for the event. An Event copy button will also be available to quickly copy the event details updating just the event ID to quickly add events for fixed stations.
+
+Net events and CTD events can share an event ID for fixed stations where the CTD and Net are counted as one event per-trip. Bulk loading .btl files will only create the bottle events. Net events will have to be created separately.
+
 ### Adding Actions to Events
 
 Actions track key moments during instrument deployment:
