@@ -17,7 +17,7 @@ The application is run the same way as if it was running at-sea, but an Oracle D
 * [Developer Documentation](Developer-Doc)  
 
 # Requirements
-* Python 3.10+
+* Python 3.13+
 * Git
 * C++ Visual Build Tools - required for oracle connections
 
