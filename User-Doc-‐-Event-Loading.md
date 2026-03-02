@@ -150,6 +150,15 @@ Andes report files are supported but follow their own specific format requiremen
 3. Click the **green checkmark** button (replaces plus button) to create the event
 
 ### Fixed Station Bottle files
+Events and bottles can be created in a couple of different ways depending on what data is available.
+
+#### Create Bottles From BTL File
+BTL files that follow [strict header guidelines](#BTL-Files) can be loaded from the DART events page using the Import > BTL button. This will create an event and load sensor data for the bottles.
+
+#### Create Bottles Manually After Loading CSV Events
+If a BTL file does not exist, a CSV stand-in can be created for a single or multiple events using the [Custom CSV Format](#Custom-CSV-Format). Once events are loaded, select the event from the event selection card and scroll to the bottom of the event details. There will be a list of expected bottles defined by the event sample_id and end_sample_id columns. The default closed time and bottle pressure can be modified per-bottle as required. Make sure to click outside of the closed/pressure input fields before adding the bottle to the event.
+
+#### Manually Create Events
 When an event is created a Bottle icon will be available. Attaching a .btl file to an event will populate the actions as well as load the sensor data for the event. An Event copy button will also be available to quickly copy the event details updating just the event ID to quickly add events for fixed stations.
 
 Net events and CTD events can share an event ID for fixed stations where the CTD and Net are counted as one event per-trip. Bulk loading .btl files will only create the bottle events. Net events will have to be created separately.
